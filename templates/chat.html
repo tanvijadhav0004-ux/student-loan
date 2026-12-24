@@ -1,0 +1,24 @@
+{% extends "base.html" %} {% block content %}
+<h3>Loan assistant</h3>
+<form method="post" class="card card-body mb-3">
+  <input type="hidden" name="token" value="{{ session.token }}" />
+  <select class="form-select mb-2" name="loan_id">
+    <option value="">No application selected</option>
+    {% for l in loans %}
+    <option value="{{ l.id }}" {% if l.id="" ="loan_id" %}selected{% endif %}>
+      {{ l.name }} (#{{ l.id }})
+    </option>
+    {% endfor %}
+  </select>
+  <input
+    class="form-control mb-2"
+    name="question"
+    placeholder="Why was this rejected?"
+    required
+  />
+  <button class="btn btn-primary">Ask</button>
+</form>
+{% if answer %}
+<div class="alert alert-secondary"><b>You:</b> {{ question }}</div>
+<div class="alert alert-info" style="white-space: pre-line">{{ answer }}</div>
+{% endif %} {% endblock %}

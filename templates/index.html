@@ -1,0 +1,74 @@
+{% extends "base.html" %} {% block content %}
+<div class="row text-center mb-3">
+  <div class="col">
+    <div class="card card-body">Total: {{ loans|length }}</div>
+  </div>
+  <div class="col">
+    <div class="card card-body text-bg-success">Approved: {{ approved }}</div>
+  </div>
+  <div class="col">
+    <div class="card card-body text-bg-danger">
+      Rejected: {{ loans|length - approved }}
+    </div>
+  </div>
+</div>
+<form class="input-group mb-3">
+  <input
+    class="form-control"
+    name="q"
+    value="{{ q }}"
+    placeholder="Search by applicant name"
+  />
+  <button class="btn btn-primary">Search</button>
+</form>
+<div class="table-responsive">
+  <table class="table bg-white align-middle">
+    <tr>
+      <th>Name</th>
+      <th>Income</th>
+      <th>Age</th>
+      <th>Credit</th>
+      <th>Loan</th>
+      <th>Employment</th>
+      <th>Result</th>
+      <th>Actions</th>
+    </tr>
+    {% for l in loans %}
+    <tr>
+      <td>{{ l.name }}</td>
+      <td>₹{{ '{:,.0f}'.format(l.income) }}</td>
+      <td>{{ l.age }}</td>
+      <td>{{ l.credit_score }}</td>
+      <td>₹{{ '{:,.0f}'.format(l.loan_amount) }}</td>
+      <td>{{ l.employment }}</td>
+      <td>
+        <span
+          class="badge text-bg-{{ 'success' if l.result == 'Approved' else 'danger' }}"
+          >{{ l.result }}</span
+        >
+      </td>
+      <td class="text-nowrap">
+        <a
+          class="btn btn-sm btn-outline-primary"
+          href="{{ url_for('loan_form', loan_id=l.id) }}"
+          >Edit</a
+        >
+        <form
+          class="d-inline"
+          method="post"
+          action="{{ url_for('delete', loan_id=l.id) }}"
+          onsubmit="return confirm('Delete this record?');"
+        >
+          <input type="hidden" name="token" value="{{ session.token }}" />
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="8" class="text-center">No applications found.</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
